@@ -1,46 +1,63 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+# Kosmik Plugins
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Kotlin Multiplatform library collection for platform integrations used by Kosmik (Unity). Each feature is a separate Gradle library module, with shared contracts and platform-specific implementations in its own KMP source sets. There are no standalone applications or Compose dependencies.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Structure
 
-### Running the apps
+```
+feature/
+└── files/
+    ├── build.gradle.kts
+    └── src/
+        ├── commonMain/  # Multiplatform contracts and shared logic
+        ├── androidMain/ # Android implementations
+        ├── iosMain/     # iOS implementations (device and ARM simulator)
+        ├── nativeMain/     # Shared Kotlin/Native logic (iOS and Desktop)
+        ├── mingwX64Main/   # Windows x64 implementations
+        ├── linuxX64Main/   # Linux x64 implementations
+        ├── macosArm64Main/ # macOS Apple Silicon implementations
+        ├── jsMain/         # Browser JavaScript implementations
+        └── commonTest/  # Shared tests
+```
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+The files feature defines the shared `FileImporter`, `ImportRequest`, and `ImportResult` contracts under `com.dandelion.kosmik.files.importer`. Koin Core is available in `commonMain` for future isolated, platform-configured DI containers. No platform importer or Unity bridge is implemented yet.
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
-- Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+## Build
 
-### Running tests
+From the repository root:
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+```sh
+./gradlew :feature:files:assemble
+./gradlew :feature:files:check
+```
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
-- Web tests:
-  - Wasm target: `./gradlew :shared:wasmJsTest`
-  - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+| Target | Intended plugin binary |
+| --- | --- |
+| Android | AAR |
+| Windows x64 (`mingwX64`) | DLL |
+| Linux x64 (`linuxX64`) | SO |
+| macOS Apple Silicon (`macosArm64`) | DYLIB |
+| iOS ARM64 (`iosArm64`) | Static library (.a) |
+| iOS ARM64 Simulator (`iosSimulatorArm64`) | Static library (.a) |
+| Web (`js`) | Kotlin/JS library (JavaScript packaging and exports to be added) |
 
----
+Native binaries use the base name `KosmikFiles` and provide debug and release build types. Individual release link tasks:
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+```sh
+./gradlew :feature:files:linkReleaseSharedMingwX64
+./gradlew :feature:files:linkReleaseSharedLinuxX64
+./gradlew :feature:files:linkReleaseSharedMacosArm64
+./gradlew :feature:files:linkReleaseStaticIosArm64
+./gradlew :feature:files:linkReleaseStaticIosSimulatorArm64
+```
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+Native targets require the appropriate toolchains and hosts; Apple targets require Apple Silicon macOS and Xcode with Kotlin 2.5.0. Intel macOS is not targeted because `macosX64` is no longer usable in Kotlin 2.5.0. Windows and Linux are x64 only in this initial configuration.
+
+The module currently contains the common import contracts. Platform implementations, C exports or adapters, JavaScript bundling, and Unity-compatible interop and plugin packaging will be added in subsequent steps. The build configuration alone does not produce a usable Unity plugin.
+
+## Add a feature
+
+1. Create a KMP library module under `feature/<name>/`.
+2. Register it using `include(":feature:<name>")` in `settings.gradle.kts`.
+3. Declare the shared feature contract under `commonMain`, and implement it in the required platform source sets.
+4. Keep platform dependencies local to their source set. Add tests alongside the module.

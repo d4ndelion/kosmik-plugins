@@ -34,6 +34,7 @@ kotlin {
 
     js {
         browser()
+        binaries.library()
     }
 
     sourceSets {

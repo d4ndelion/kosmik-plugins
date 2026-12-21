@@ -18,6 +18,12 @@ kotlin {
             jvmTarget = JvmTarget.JVM_11
         }
         withHostTest {}
+        optimization {
+            consumerKeepRules.apply {
+                publish = true
+                file("consumer-rules.pro")
+            }
+        }
     }
 
     listOf(mingwX64(), linuxX64(), macosArm64()).forEach { target ->
@@ -33,8 +39,12 @@ kotlin {
     }
 
     js {
-        browser()
-        binaries.library()
+        browser {
+            webpackTask {
+                mainOutputFileName.set("kosmik-files.js")
+            }
+        }
+        binaries.executable()
     }
 
     sourceSets {

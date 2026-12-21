@@ -1,0 +1,7 @@
+{
+  "name": "Kosmik.Files.Editor",
+  "rootNamespace": "Kosmik.Files.Editor",
+  "references": ["Kosmik.Files"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

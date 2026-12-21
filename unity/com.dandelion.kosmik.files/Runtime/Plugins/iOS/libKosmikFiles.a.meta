@@ -1,0 +1,28 @@
+fileFormatVersion: 2
+guid: fe5d8870bbf25634ae36fb64e26c2254
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+  - first:
+      Any:
+    second:
+      enabled: 0
+      settings: {}
+  - first:
+      iPhone: iOS
+    second:
+      enabled: 1
+      settings:
+        CPU: ARM64
+        AddToEmbeddedBinaries: false
+  userData:
+  assetBundleName:
+  assetBundleVariant:

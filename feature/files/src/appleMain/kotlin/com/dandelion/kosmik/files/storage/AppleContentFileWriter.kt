@@ -24,7 +24,7 @@ import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-internal class MacOSContentFileWriter : ContentFileWriter<NSURL> {
+internal class AppleContentFileWriter : ContentFileWriter<NSURL> {
     override fun write(source: NSURL, request: ImportRequest, callback: ImportCallback) {
         dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
             val result = copyFile(source, request)

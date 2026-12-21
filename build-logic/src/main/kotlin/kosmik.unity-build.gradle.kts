@@ -34,7 +34,7 @@ val unityTargets = listOf(
         "Runtime/Plugins/iOS", setOf("a"), copyHeaders = true),
     UnityTarget("ios-simulator", "linkReleaseStaticIosSimulatorArm64", "bin/iosSimulatorArm64/releaseStatic",
         "Artifacts~/iOSSimulator", setOf("a"), copyHeaders = true),
-    UnityTarget("web", "jsBrowserProductionLibraryDistribution", "dist/js/productionLibrary",
+    UnityTarget("web", "jsBrowserDistribution", "dist/js/productionExecutable",
         "Artifacts~/WebGL", setOf("js", "mjs"), copyAll = true),
 )
 
@@ -132,6 +132,10 @@ tasks.register<Copy>("buildUnityPlugin") {
         from(artifact.directory) {
             if (!target.copyAll) {
                 include(target.extensions.map { "**/*.$it" })
+                if (target.name == "android") {
+                    val aarName = "${build.modulePath.substringAfterLast(':')}.aar"
+                    rename { aarName }
+                }
             }
             into(target.destination)
         }

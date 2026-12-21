@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalForeignApi::class)
 class MacOSContentFileWriterTest {
-    private val writer = MacOSContentFileWriter()
+    private val writer = AppleContentFileWriter()
     private val manager = NSFileManager.defaultManager
 
     @Test

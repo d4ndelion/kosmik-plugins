@@ -1,0 +1,2 @@
+-keep class com.dandelion.kosmik.files.bridge.AndroidFilesBridge { *; }
+-keep class com.dandelion.kosmik.files.picker.FilePickerFragment { public <init>(); }
